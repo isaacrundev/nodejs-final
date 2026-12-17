@@ -25,13 +25,11 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   if (!this.isModified("password")) {
-    return next();
+    return;
   }
-  const hash = await bcrypt.hash(this.password, salt);
-  this.password = hash;
-  next();
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 module.exports = model("User", userSchema);
